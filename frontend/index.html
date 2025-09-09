@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Paper AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #f7f9fc;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #2563eb;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+            min-height: 70vh;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .upload-section h3 {
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .file-upload {
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .file-upload:hover {
+            border-color: #2563eb;
+            background: #f8fafc;
+        }
+
+        .file-upload.dragover {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            width: 100%;
+            margin-top: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .upload-btn:hover:not(:disabled) {
+            background: #1d4ed8;
+        }
+
+        .upload-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+            background: #f8fafc;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 15px 18px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .message.user {
+            background: #2563eb;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+            animation: message-appear 0.3s ease-out;
+        }
+
+        .message.assistant {
+            background: #f1f5f9;
+            color: #1e293b;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            border-left: 3px solid #2563eb;
+            animation: message-appear 0.3s ease-out;
+        }
+
+        .message.system {
+            background: #fef3c7;
+            color: #92400e;
+            align-self: center;
+            border-radius: 8px;
+            font-style: italic;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            border-top: 1px solid #e5e7eb;
+            background: #f8fafc;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .chat-input-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 24px;
+            outline: none;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .chat-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .send-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            background: #1d4ed8;
+        }
+
+        .send-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .thinking-container {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 10px 0;
+            align-self: flex-start;
+            max-width: 85%;
+            border-left: 3px solid #3b82f6;
+        }
+
+        .thinking-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .thinking-dots {
+            display: flex;
+            gap: 3px;
+        }
+
+        .thinking-dot {
+            width: 6px;
+            height: 6px;
+            background: #3b82f6;
+            border-radius: 50%;
+            animation: thinking-pulse 1.5s infinite;
+        }
+
+        .thinking-dot:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        .thinking-dot:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+
+        @keyframes thinking-pulse {
+            0%, 60%, 100% { 
+                opacity: 0.3;
+                transform: scale(0.8);
+            }
+            30% { 
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .thinking-steps {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .thinking-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            font-size: 14px;
+            color: #64748b;
+            opacity: 0;
+            transform: translateX(-10px);
+            animation: step-appear 0.5s ease-out forwards;
+        }
+
+        .thinking-step.active {
+            color: #3b82f6;
+            font-weight: 500;
+        }
+
+        .thinking-step.completed {
+            color: #059669;
+        }
+
+        .thinking-step-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .thinking-step.active .thinking-step-icon {
+            background: #3b82f6;
+            color: white;
+            animation: step-pulse 1s infinite;
+        }
+
+        .thinking-step.completed .thinking-step-icon {
+            background: #059669;
+            color: white;
+        }
+
+        .thinking-step:not(.active):not(.completed) .thinking-step-icon {
+            background: #e5e7eb;
+            color: #9ca3af;
+        }
+
+        @keyframes step-appear {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes step-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes message-appear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .thinking-container {
+            animation: message-appear 0.3s ease-out;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #e5e7eb;
+            border-top: 2px solid #2563eb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .quick-questions {
+            margin-top: 20px;
+        }
+
+        .quick-questions h4 {
+            margin-bottom: 10px;
+            color: #1f2937;
+        }
+
+        .quick-btn {
+            display: block;
+            width: 100%;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 8px;
+            text-align: left;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .quick-btn:hover {
+            background: #eff6ff;
+            border-color: #2563eb;
+        }
+
+        .file-info {
+            background: #f0f9ff;
+            border: 1px solid #0ea5e9;
+            border-radius: 6px;
+            padding: 10px;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .error {
+            background: #fef2f2;
+            color: #dc2626;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border-left: 3px solid #dc2626;
+        }
+
+        .success {
+            background: #f0fdf4;
+            color: #15803d;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border-left: 3px solid #15803d;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .sidebar {
+                position: static;
+            }
+            
+            .chat-container {
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔬 Research Paper AI Assistant</h1>
+            <p>Upload research papers and have intelligent conversations about them</p>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="upload-section">
+                    <h3>📄 Upload Document</h3>
+                    <div class="file-upload" id="dropZone">
+                        <p>Drag & drop your research paper here</p>
+                        <p style="color: #64748b; font-size: 12px; margin-top: 5px;">or click to browse</p>
+                    </div>
+                    <input type="file" id="fileInput" class="file-input" accept=".pdf,.txt">
+                    <button id="uploadBtn" class="upload-btn" disabled>📤 Analyze Document</button>
+                    
+                    <div id="fileInfo" class="file-info" style="display: none;"></div>
+                </div>
+
+                <div class="quick-questions" id="quickQuestions" style="display: none;">
+                    <h4>💡 Quick Questions</h4>
+                    <button class="quick-btn" data-question="What is this paper about?">What is this paper about?</button>
+                    <button class="quick-btn" data-question="What is the main contribution?">What is the main contribution?</button>
+                    <button class="quick-btn" data-question="What methodology was used?">What methodology was used?</button>
+                    <button class="quick-btn" data-question="What are the key findings?">What are the key findings?</button>
+                    <button class="quick-btn" data-question="Summarize the conclusions">Summarize the conclusions</button>
+                </div>
+            </div>
+
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h3>💬 Chat with Your Document</h3>
+                    <p style="color: #64748b; font-size: 14px;">Upload a document to start analyzing and asking questions</p>
+                </div>
+                
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message system">
+                        Welcome! Upload a research paper to get started. I'll analyze it immediately and provide an overview.
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <form class="chat-input-form" id="chatForm">
+                        <input 
+                            type="text" 
+                            id="chatInput" 
+                            class="chat-input" 
+                            placeholder="Ask a question about your document..."
+                            disabled
+                        >
+                        <button type="submit" id="sendBtn" class="send-btn" disabled>Send</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let currentDocument = null;
+        let isProcessing = false;
+
+        // DOM elements
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const fileInfo = document.getElementById('fileInfo');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatForm = document.getElementById('chatForm');
+        const quickQuestions = document.getElementById('quickQuestions');
+
+        // File upload handlers
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', handleDragOver);
+        dropZone.addEventListener('drop', handleDrop);
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        
+        fileInput.addEventListener('change', handleFileSelect);
+        uploadBtn.addEventListener('click', uploadDocument);
+
+        // Chat handlers
+        chatForm.addEventListener('submit', handleChatSubmit);
+
+        // Quick questions
+        quickQuestions.addEventListener('click', (e) => {
+            if (e.target.classList.contains('quick-btn')) {
+                const question = e.target.dataset.question;
+                askQuestion(question);
+            }
+        });
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+
+        function handleFile(file) {
+            if (!file.type.includes('pdf') && !file.type.includes('text')) {
+                showError('Please select a PDF or text file');
+                return;
+            }
+
+            currentDocument = file;
+            uploadBtn.disabled = false;
+            
+            fileInfo.style.display = 'block';
+            fileInfo.innerHTML = `
+                <strong>Selected:</strong> ${file.name}<br>
+                <strong>Size:</strong> ${(file.size / 1024 / 1024).toFixed(2)} MB
+            `;
+        }
+
+        async function uploadDocument() {
+            if (!currentDocument || isProcessing) return;
+
+            isProcessing = true;
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = '⏳ Processing...';
+
+            // Show thinking steps for document processing
+            const thinkingSteps = [
+                'Reading document content...',
+                'Extracting text and structure...',
+                'Breaking into sections...',
+                'Generating embeddings...',
+                'Storing in vector database...',
+                'Preparing for analysis...'
+            ];
+
+            const thinkingMessage = showThinkingSteps('Processing Document', thinkingSteps);
+
+            try {
+                const formData = new FormData();
+                formData.append('file', currentDocument);
+
+                const response = await fetch(`${API_BASE}/ingest`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                // Remove thinking message
+                thinkingMessage.remove();
+
+                if (response.ok) {
+                    addMessage('system', `✅ Document processed successfully! ${result.chunks_processed} sections analyzed.`);
+                    
+                    // Enable chat
+                    chatInput.disabled = false;
+                    sendBtn.disabled = false;
+                    quickQuestions.style.display = 'block';
+
+                    // Automatically generate document overview with thinking steps
+                    setTimeout(() => {
+                        askQuestion("Please provide a comprehensive overview of this document including: the main topic, type of document, key objectives, methodology used, and main findings or contributions.");
+                    }, 1000);
+
+                } else {
+                    throw new Error(result.detail || 'Upload failed');
+                }
+
+            } catch (error) {
+                thinkingMessage.remove();
+                showError(`Error processing document: ${error.message}`);
+            } finally {
+                isProcessing = false;
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = '📤 Analyze Document';
+            }
+        }
+
+        function handleChatSubmit(e) {
+            e.preventDefault();
+            const question = chatInput.value.trim();
+            if (question && !isProcessing) {
+                askQuestion(question);
+                chatInput.value = '';
+            }
+        }
+
+        async function askQuestion(question) {
+            if (isProcessing) return;
+
+            isProcessing = true;
+            addMessage('user', question);
+            
+            // Show thinking steps for question processing
+            const thinkingSteps = [
+                'Understanding your question...',
+                'Generating search embedding...',
+                'Searching through document...',
+                'Finding relevant sections...',
+                'Analyzing context...',
+                'Generating response...'
+            ];
+
+            const thinkingMessage = showThinkingSteps('AI Assistant', thinkingSteps);
+
+            try {
+                const response = await fetch(`${API_BASE}/query`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        query: question,
+                        top_k: 5
+                    })
+                });
+
+                const result = await response.json();
+
+                // Remove thinking message
+                thinkingMessage.remove();
+
+                if (response.ok) {
+                    // Add message with typing effect
+                    addMessageWithTyping('assistant', result.answer);
+                    
+                    // Add sources if available
+                    if (result.sources && result.sources.length > 0) {
+                        let sourcesHtml = '<details style="margin-top: 10px;"><summary style="cursor: pointer; font-weight: 500;">📚 View Sources</summary><div style="margin-top: 8px; font-size: 12px;">';
+                        result.sources.forEach((source, i) => {
+                            const relevance = (source.score * 100).toFixed(0);
+                            sourcesHtml += `<div style="background: #f8fafc; padding: 8px; border-radius: 4px; margin-bottom: 6px; border-left: 2px solid #2563eb;"><strong>Source ${i + 1}</strong> (${relevance}% relevant)<br><em>${source.text.substring(0, 200)}...</em></div>`;
+                        });
+                        sourcesHtml += '</div></details>';
+                        addMessage('assistant', sourcesHtml, true);
+                    }
+                } else {
+                    throw new Error(result.detail || 'Query failed');
+                }
+
+            } catch (error) {
+                thinkingMessage.remove();
+                addMessage('assistant', `Sorry, I encountered an error: ${error.message}`);
+            } finally {
+                isProcessing = false;
+            }
+        }
+
+        function addMessage(type, content, isHtml = false) {
+            const message = document.createElement('div');
+            message.className = `message ${type}`;
+            
+            if (isHtml) {
+                message.innerHTML = content;
+            } else {
+                message.textContent = content;
+            }
+            
+            chatMessages.appendChild(message);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            return message;
+        }
+
+        function showThinkingSteps(title, steps) {
+            const thinkingContainer = document.createElement('div');
+            thinkingContainer.className = 'thinking-container';
+            
+            thinkingContainer.innerHTML = `
+                <div class="thinking-header">
+                    <div class="thinking-dots">
+                        <div class="thinking-dot"></div>
+                        <div class="thinking-dot"></div>
+                        <div class="thinking-dot"></div>
+                    </div>
+                    <span>${title} is thinking...</span>
+                </div>
+                <ul class="thinking-steps">
+                    ${steps.map((step, index) => `
+                        <li class="thinking-step" data-step="${index}">
+                            <div class="thinking-step-icon">${index + 1}</div>
+                            <span>${step}</span>
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+            
+            chatMessages.appendChild(thinkingContainer);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Animate steps with delays
+            const stepElements = thinkingContainer.querySelectorAll('.thinking-step');
+            
+            let currentStep = 0;
+            const animateStep = () => {
+                if (currentStep < stepElements.length) {
+                    // Mark current step as active
+                    stepElements[currentStep].classList.add('active');
+                    
+                    // Mark previous step as completed
+                    if (currentStep > 0) {
+                        stepElements[currentStep - 1].classList.remove('active');
+                        stepElements[currentStep - 1].classList.add('completed');
+                    }
+                    
+                    currentStep++;
+                    
+                    // Continue to next step
+                    setTimeout(animateStep, 800 + Math.random() * 400); // Random delay between 800-1200ms
+                } else {
+                    // Mark last step as completed
+                    if (stepElements.length > 0) {
+                        stepElements[stepElements.length - 1].classList.remove('active');
+                        stepElements[stepElements.length - 1].classList.add('completed');
+                    }
+                }
+            };
+            
+            // Start animation after a brief delay
+            setTimeout(animateStep, 500);
+            
+            return thinkingContainer;
+        }
+
+        function addMessageWithTyping(type, content) {
+            const message = document.createElement('div');
+            message.className = `message ${type}`;
+            message.textContent = '';
+            
+            chatMessages.appendChild(message);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Typing effect
+            let i = 0;
+            const typeText = () => {
+                if (i < content.length) {
+                    message.textContent += content.charAt(i);
+                    i++;
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                    setTimeout(typeText, 15); // Adjust speed here (lower = faster)
+                }
+            };
+            
+            // Start typing after a brief delay
+            setTimeout(typeText, 300);
+            
+            return message;
+        }
+
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error';
+            errorDiv.textContent = message;
+            
+            const container = document.querySelector('.sidebar .upload-section');
+            container.appendChild(errorDiv);
+            
+            setTimeout(() => errorDiv.remove(), 5000);
+        }
+
+        // Auto-scroll chat to bottom
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Research Paper AI Assistant initialized');
+        });
+    </script>
+</body>
+</html>
